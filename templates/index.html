@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Background Job Processor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 50px;
+    }
+    h1 { color: #333; }
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚀 Background Job Processing</h1>
+
+  <form id="jobForm">
+    <input type="text" id="dataInput" placeholder="Enter your data" required />
+    <button type="submit">Enqueue Task</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    const form = document.getElementById("jobForm");
+    const resultDiv = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = document.getElementById("dataInput").value;
+      resultDiv.innerHTML = "⏳ Enqueuing task...";
+      const res = await fetch("/enqueue", {
+        method: "POST",
+        body: new URLSearchParams({ data }),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+      });
+      const json = await res.json();
+      checkStatus(json.task_id);
+    });
+
+    async function checkStatus(taskId) {
+      resultDiv.innerHTML = "⏳ Processing...";
+      let interval = setInterval(async () => {
+        const res = await fetch(`/status/${taskId}`);
+        const data = await res.json();
+        if (data.state === "Completed") {
+          resultDiv.innerHTML = "✅ " + data.result;
+          clearInterval(interval);
+        } else if (data.state === "Failed") {
+          resultDiv.innerHTML = "❌ " + data.error;
+          clearInterval(interval);
+        } else {
+          resultDiv.innerHTML = "🔄 " + data.state;
+        }
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

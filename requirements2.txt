@@ -1,0 +1,7 @@
+Flask==3.0.3
+graphene==3.3
+Flask-GraphQL==2.0.1
+pymongo==4.10.1
+python-dotenv==1.0.1
+PyJWT==2.10.1
+passlib==1.7.4

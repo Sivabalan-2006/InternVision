@@ -1,0 +1,66 @@
+#fetch allUsers
+
+{
+  allUsers {
+    id
+    name
+    email
+    age
+  }
+}
+
+#create user
+
+mutation {
+  createUser(name: "Sivabalan", email: "siva@example.com", age: 21) {
+    ok
+    user {
+      id
+      name
+      email
+      age
+    }
+  }
+}
+
+#update user
+
+mutation {
+  updateUserById(
+    id: "",
+    name: "",
+    age: 
+  ) {
+    ok
+    user {
+      id
+      name
+      email
+      age
+    }
+    message
+  }
+}
+
+
+
+#deleteUser by email
+
+mutation {
+  deleteUser(email: "siva@example.com") {
+    ok
+    message
+  }
+}
+
+#delete allUsers
+
+mutation {
+  deleteAllUsers {
+    ok
+    message
+  }
+}
+
+
+
